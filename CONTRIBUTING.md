@@ -19,8 +19,7 @@ Every commit must carry a `Signed-off-by:` line, as described by the
 Add it with `git commit -s`; the name and email must match the commit author.
 To add it to commits you already made, run `git rebase --signoff main` and force-push your branch.
 
-By signing off, you declare that you wrote the code yourself and that you are not
-contributing code owned by your employer or by any third party.
+By signing off, you certify the Developer Certificate of Origin. In particular, you have the right to submit the contribution under the MIT License, and it does not include code or confidential information from your employer, clients or any third party that you are not authorized to share.
 Pull requests with commits that are not signed off will not be merged.
 
 ## Workflow
