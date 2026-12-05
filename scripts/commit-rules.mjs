@@ -18,6 +18,18 @@ const SUBJECT_HELP =
   "Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional; use ! for breaking changes; subject must be 1-100 characters.";
 const EXEMPT_SUBJECT = /^(Merge |fixup! |squash! )/;
 const SINGLE_COMMIT_AUTHORS = new Set(["kheprilab-agent[bot]"]);
+const RELEASE_AUTHOR = "github-actions[bot]";
+const RELEASE_BRANCH = /^release-please--/;
+const SIGNOFF_HELP =
+  "Add it with `git rebase --signoff main`, then force-push the branch (`git push --force-with-lease`). See CONTRIBUTING.md.";
+
+/** True when `message` has a `Signed-off-by:` line for exactly this name and email. */
+export function hasSignoff(message, name, email) {
+  return (message ?? "").split(/\r?\n/).some((line) => {
+    const match = /^signed-off-by:\s*(.+?)\s*<([^>]*)>\s*$/i.exec(line.trim());
+    return match !== null && match[1] === name && match[2].toLowerCase() === email.toLowerCase();
+  });
+}
 
 /** Lines of `text` that attribute work to an AI tool. */
 export function findAttribution(text) {
@@ -38,17 +50,29 @@ export function checkCommitMessage(message) {
   return errors;
 }
 
-/** Errors for a pull request: its body, every commit, and the one-commit rule for agent PRs. */
-export function checkPullRequest({ author, body, commits }) {
+/**
+ * Errors for a pull request: its body, every commit, the DCO sign-off, and the one-commit rule for agent PRs.
+ * Only release-please pull requests are exempt from the sign-off. The exemption uses the pull request author
+ * from the event payload, which GitHub verifies, never the commit author, which anyone can set locally.
+ */
+export function checkPullRequest({ author, body, commits, headRef }) {
   const errors = [];
   if (findAttribution(body).length > 0) {
     errors.push("PR body: remove tool attribution.");
   }
-  for (const { sha, message } of commits) {
+  const releasePullRequest = author === RELEASE_AUTHOR && RELEASE_BRANCH.test(headRef ?? "");
+  let missingSignoff = false;
+  for (const { sha, message, authorName, authorEmail } of commits) {
     for (const error of checkCommitMessage(message)) {
       errors.push(`commit ${sha.slice(0, 7)}: ${error}`);
     }
+    if (releasePullRequest) continue;
+    if (!hasSignoff(message, authorName, authorEmail)) {
+      errors.push(`commit ${sha.slice(0, 7)}: add "Signed-off-by: ${authorName} <${authorEmail}>" (DCO).`);
+      missingSignoff = true;
+    }
   }
+  if (missingSignoff) errors.push(`DCO sign-off missing. ${SIGNOFF_HELP}`);
   if (SINGLE_COMMIT_AUTHORS.has(author) && commits.length !== 1) {
     errors.push(`${author} pull requests must have exactly one commit; found ${commits.length}.`);
   }
@@ -56,14 +80,16 @@ export function checkPullRequest({ author, body, commits }) {
 }
 
 function commitsBetween(base, head) {
-  const out = execFileSync("git", ["log", "--format=%H%x00%B%x1e", `${base}..${head}`], { encoding: "utf8" });
+  const out = execFileSync("git", ["log", "--format=%H%x00%an%x00%ae%x00%B%x1e", `${base}..${head}`], {
+    encoding: "utf8",
+  });
   return out
     .split("\x1e")
     .map((entry) => entry.replace(/^\n/, ""))
     .filter((entry) => entry.includes("\0"))
     .map((entry) => {
-      const [sha, message] = entry.split("\0");
-      return { sha, message };
+      const [sha, authorName, authorEmail, message] = entry.split("\0");
+      return { sha, authorName, authorEmail, message };
     });
 }
 
@@ -82,6 +108,7 @@ function run(argv) {
       author: pr.user.login,
       body: pr.body,
       commits: commitsBetween(pr.base.sha, pr.head.sha),
+      headRef: pr.head.ref,
     });
   } else {
     console.error("usage: commit-rules.mjs message <file> | commit-rules.mjs pr");
