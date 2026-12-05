@@ -151,6 +151,18 @@ The judge has a separate, mechanically checked review boundary, with specific li
 Read the [security model](docs/REFERENCE.md#security-model) and
 [judge guarantees](docs/JUDGE.md#what-this-does-and-does-not-prove) before relying on it.
 
+## Origin
+
+Wepwawet is the continuation of
+[akrcontext](https://github.com/aleksandarlabs/akrcontext), a project
+Aleksandar Manasiev started on 2026-04-25 and published on 2026-05-20
+under the MIT license. Versions 0.1.0 to 0.7.1 were released as
+akrcontext; Wepwawet continues from 0.8.0 (2026-11-09). The full release
+history is in the [CHANGELOG](CHANGELOG.md).
+
+Wepwawet is a personal project I develop in my spare time. It is not
+affiliated with or endorsed by any organization.
+
 ## Development and project policy
 
 Run the repository checks before handing off a change:
