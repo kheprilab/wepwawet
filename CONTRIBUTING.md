@@ -12,6 +12,19 @@ Please open an issue and wait for the maintainer to accept it before starting a 
 Pull requests without a linked, accepted issue may be closed.
 By contributing, you agree that your contributions are licensed under the MIT License.
 
+## Developer Certificate of Origin
+
+Every commit must carry a `Signed-off-by:` line, as described by the
+[Developer Certificate of Origin](https://developercertificate.org/) (DCO).
+Add it with `git commit -s`; the name and email must match the commit author.
+To add it to commits you already made, run `git rebase --signoff main` and force-push your branch.
+
+By signing off, you declare that you wrote the code yourself and that you are not
+contributing code owned by your employer or by any third party.
+Pull requests with commits that are not signed off will not be merged.
+
+## Workflow
+
 Work on a branch and open a pull request; never push changes directly to main.
 Run `pnpm install --frozen-lockfile` to install dependencies and enable the commit hook.
 Before opening a PR, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`.
