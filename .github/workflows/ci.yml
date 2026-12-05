@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 24
       # Reads the PR author, body, base and head from $GITHUB_EVENT_PATH; no PR text goes through the shell.
-      # Also checks the DCO sign-off of every commit (bot commits and release-please PRs are exempt).
+      # Also checks the DCO sign-off of every commit (release-please PRs are exempt).
       - run: node scripts/commit-rules.mjs pr
 
   pr-title:

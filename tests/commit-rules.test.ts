@@ -111,6 +111,7 @@ describe("checkPullRequest", () => {
     expect(
       checkPullRequest({
         author: "github-actions[bot]",
+        headRef: "release-please--branches--main--components--wepwawet",
         body: ":robot: I have created a release\n\nThis PR was generated with [Release Please](https://github.com/googleapis/release-please).",
         commits: [
           unsigned(
@@ -147,22 +148,14 @@ describe("checkPullRequest", () => {
     expect(errors[0]).toContain("DCO");
   });
 
-  it("exempts commits by bot authors", () => {
-    expect(
-      checkPullRequest({
-        author: "x",
-        body: "",
-        commits: [
-          commit("a1", "feat: one"),
-          unsigned(
-            "b2",
-            "build(deps): bump a thing",
-            "dependabot[bot]",
-            "49699333+dependabot[bot]@users.noreply.github.com",
-          ),
-        ],
-      }),
-    ).toEqual([]);
+  it("requires a sign-off on commits whose author name ends in [bot]", () => {
+    const errors = checkPullRequest({
+      author: "x",
+      body: "",
+      commits: [unsigned("a1", "feat: one", "foo[bot]", "foo@example.com")],
+    });
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain("Signed-off-by: foo[bot] <foo@example.com>");
   });
 
   it("exempts release-please pull requests, including commits pushed onto them", () => {
@@ -174,6 +167,8 @@ describe("checkPullRequest", () => {
     };
     expect(checkPullRequest(release)).toEqual([]);
     expect(checkPullRequest({ ...release, author: "x" })).toHaveLength(2);
+    expect(checkPullRequest({ ...release, author: "release-bot[bot]" })).toHaveLength(2);
+    expect(checkPullRequest({ ...release, headRef: "feat/x" })).toHaveLength(2);
   });
 
   it("rejects attribution in the body", () => {

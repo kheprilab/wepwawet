@@ -18,7 +18,7 @@ const SUBJECT_HELP =
   "Allowed types: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert. Scope is optional; use ! for breaking changes; subject must be 1-100 characters.";
 const EXEMPT_SUBJECT = /^(Merge |fixup! |squash! )/;
 const SINGLE_COMMIT_AUTHORS = new Set(["kheprilab-agent[bot]"]);
-const BOT = /\[bot\]$/;
+const RELEASE_AUTHOR = "github-actions[bot]";
 const RELEASE_BRANCH = /^release-please--/;
 const SIGNOFF_HELP =
   "Add it with `git rebase --signoff main`, then force-push the branch (`git push --force-with-lease`). See CONTRIBUTING.md.";
@@ -52,20 +52,21 @@ export function checkCommitMessage(message) {
 
 /**
  * Errors for a pull request: its body, every commit, the DCO sign-off, and the one-commit rule for agent PRs.
- * Commits by bot authors and release-please pull requests are exempt from the sign-off.
+ * Only release-please pull requests are exempt from the sign-off. The exemption uses the pull request author
+ * from the event payload, which GitHub verifies, never the commit author, which anyone can set locally.
  */
 export function checkPullRequest({ author, body, commits, headRef }) {
   const errors = [];
   if (findAttribution(body).length > 0) {
     errors.push("PR body: remove tool attribution.");
   }
-  const releasePullRequest = BOT.test(author ?? "") && RELEASE_BRANCH.test(headRef ?? "");
+  const releasePullRequest = author === RELEASE_AUTHOR && RELEASE_BRANCH.test(headRef ?? "");
   let missingSignoff = false;
   for (const { sha, message, authorName, authorEmail } of commits) {
     for (const error of checkCommitMessage(message)) {
       errors.push(`commit ${sha.slice(0, 7)}: ${error}`);
     }
-    if (releasePullRequest || BOT.test(authorName)) continue;
+    if (releasePullRequest) continue;
     if (!hasSignoff(message, authorName, authorEmail)) {
       errors.push(`commit ${sha.slice(0, 7)}: add "Signed-off-by: ${authorName} <${authorEmail}>" (DCO).`);
       missingSignoff = true;
