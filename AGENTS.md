@@ -2,6 +2,7 @@
 
 - Work on a branch, never directly on main. Every change goes through a pull request and is squash-merged.
 - Commit messages and PR titles follow Conventional Commits: feat, fix, docs, refactor, test, chore, ci, build, perf, style, revert. Breaking changes use `!` after the type (or optional scope).
+- Make every commit with `git commit -s` so it carries a `Signed-off-by:` line (Developer Certificate of Origin; see CONTRIBUTING.md).
 - Never edit the version in package.json or CHANGELOG.md by hand. release-please owns both and synchronizes src/version.ts.
 - Never run `npm publish` or `npm stage publish`. Releases only happen through the release workflow.
 - Never add attribution to any AI tool in commits, PRs, code, or docs.
