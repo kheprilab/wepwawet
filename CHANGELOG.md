@@ -65,6 +65,35 @@
 
 Wepwawet 0.8.0 continues akrcontext 0.7.1. Versions 0.1.0 to 0.7.1 were released as akrcontext (https://github.com/aleksandarlabs/akrcontext).
 
+It also includes the akrcontext changes made after 0.7.1 that were never released as akrcontext. They are listed below as they were recorded, with the `akrctx` command names of the time.
+
+#### Added
+
+* `akrctx judge run` validates in the live working tree by default, with the project's own environment, for any technology. The live content must match the snapshot before and after the run. A change to a tracked or untracked-not-ignored file invalidates the run, while Git-ignored output may change. `--isolated` keeps the disposable copy.
+* a run lock (`.akrctx/local/judge/run.lock`) prevents overlapping runs in one tree. Stale same-host locks are reclaimed; another host's lock needs `--break-lock`.
+* distinct `judge run` exit codes and a `--json` `outcome`: 3 approval missing, 4 lock busy, 5 invalidated, 6 tree no longer matches the snapshot
+* receipt version 2 records `mode` and, for in-place runs, the before and after content digests. Version 1 receipts still verify, as isolated.
+* Claude Code guard hook, installed in `.claude/settings.local.json` with the judge. It refuses file-writing tools while a run holds the lock.
+* `akrctx status` shows a run in progress (`activeRun` in JSON)
+* `akrctx judge run TASK-XXX --candidate SNAPSHOT:<id>` runs the capsule's declared validation once, with the usual exact-command approval (in the live tree by default, or in a disposable copy with `--isolated`). It writes a receipt under the snapshot (`receipts/<digest>.json`) and prints its path and SHA-256 digest. `akrctx judge prune` removes receipts with their snapshot.
+* `akrctx judge verify <review.json> --receipt-digest <digest>` verifies a review against the receipt whose digest the caller saw `judge run` print. It executes nothing. It rejects a receipt that changed, that no longer matches the snapshot, its commands or its lockfiles, or that does not back a command the record claims passed. `judge snapshot --from-review` accepts the same flag to verify a catch-up parent without re-running it.
+* optional `receiptDigest` field in the judge review record and schema
+* `judge run` timing diagnostics (`--timings`, operation `run`)
+
+#### Changed
+
+* the judge no longer executes validation commands. It reads the receipt and copies its results into `tests`. Without a receipt it reports BLOCKED. Shipped instructions describe one executor: snapshot, `judge run` once, judge, then `verify --receipt-digest`. A review round now runs the declared validation once instead of three times. `verify --run-tests` stays available for a fresh run and cannot be combined with `--receipt-digest`.
+* judge snapshot capture no longer builds `dist/` when the captured repository is akrctx itself. Every project, akrctx included, gets a source-only snapshot. A validation that needs a build output ignored by Git declares the build command before the commands that use it. A snapshot whose metadata records generated build artifacts fails to load with a message to capture a new one.
+
+#### Fixed
+
+* Doctor's write policy permits maintaining the architecture, conventions, testing and decisions wiki pages. Upgrade updates the previous default policy and its wiki guidance while preserving custom entries, project content and intentionally more restrictive policies.
+
+#### Removed
+
+* `esbuild` is no longer a runtime dependency of the published package
+* judge snapshot capture no longer copies `node_modules` into the snapshot (about 100 MB per snapshot in a typical Node project), and the `dependency-copy` timing phase is gone. The judge reads source only. `judge run` and `verify --run-tests` already installed dependencies from the lockfile in their own disposable copy. Existing snapshots that contain a copy keep loading.
+
 ## [0.7.1](https://github.com/aleksandarlabs/akrcontext/tree/v0.7.1) (2026-10-30)
 
 Released as akrcontext.
