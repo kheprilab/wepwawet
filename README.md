@@ -160,8 +160,8 @@ under the MIT license. Versions 0.1.0 to 0.7.1 were released as
 akrcontext; Wepwawet continues from 0.8.0 (2026-11-09). The full release
 history is in the [CHANGELOG](CHANGELOG.md).
 
-Wepwawet is a personal project I develop in my spare time. It is not
-affiliated with or endorsed by any organization.
+Wepwawet is an independent project maintained by Aleksandar Manasiev. It
+is not affiliated with or endorsed by any company.
 
 ## Development and project policy
 
