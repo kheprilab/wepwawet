@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkCommitMessage, checkPullRequest, findAttribution } from "../scripts/commit-rules.mjs";
+import { checkCommitMessage, checkPullRequest, findAttribution, hasSignoff } from "../scripts/commit-rules.mjs";
 
 describe("findAttribution", () => {
   it.each([
@@ -58,8 +58,40 @@ describe("checkCommitMessage", () => {
   });
 });
 
+describe("hasSignoff", () => {
+  const name = "Ada Lovelace";
+  const email = "ada@example.com";
+
+  it.each([
+    "feat: one\n\nSigned-off-by: Ada Lovelace <ada@example.com>\n",
+    "feat: one\n\nsigned-off-by: Ada Lovelace <Ada@Example.com>",
+    "feat: one\n\nSigned-off-by: Someone Else <else@example.com>\nSigned-off-by: Ada Lovelace <ada@example.com>\n",
+  ])("accepts a matching sign-off in %j", (message) => {
+    expect(hasSignoff(message, name, email)).toBe(true);
+  });
+
+  it.each([
+    "feat: one\n",
+    "feat: one\n\nSigned-off-by: Ada <ada@example.com>\n",
+    "feat: one\n\nSigned-off-by: Ada Lovelace <other@example.com>\n",
+    "feat: one\n\nSigned-off-by: Ada Lovelace\n",
+    "feat: Signed-off-by: Ada Lovelace <ada@example.com> is mentioned inline\n",
+  ])("rejects %j", (message) => {
+    expect(hasSignoff(message, name, email)).toBe(false);
+  });
+});
+
 describe("checkPullRequest", () => {
-  const commit = (sha: string, message: string) => ({ sha, message });
+  const authorName = "Ada Lovelace";
+  const authorEmail = "ada@example.com";
+  const signoff = `\n\nSigned-off-by: ${authorName} <${authorEmail}>\n`;
+  const commit = (sha: string, message: string) => ({ sha, message: `${message}${signoff}`, authorName, authorEmail });
+  const unsigned = (sha: string, message: string, name = authorName, email = authorEmail) => ({
+    sha,
+    message,
+    authorName: name,
+    authorEmail: email,
+  });
 
   it("accepts a valid pull request", () => {
     expect(
@@ -80,9 +112,68 @@ describe("checkPullRequest", () => {
       checkPullRequest({
         author: "github-actions[bot]",
         body: ":robot: I have created a release\n\nThis PR was generated with [Release Please](https://github.com/googleapis/release-please).",
-        commits: [commit("a1", "chore(main): release wepwawet 0.9.0")],
+        commits: [
+          unsigned(
+            "a1",
+            "chore(main): release wepwawet 0.9.0",
+            "github-actions[bot]",
+            "41898282+github-actions[bot]@users.noreply.github.com",
+          ),
+        ],
       }),
     ).toEqual([]);
+  });
+
+  it("rejects a commit without a sign-off and explains the fix", () => {
+    const errors = checkPullRequest({
+      author: "x",
+      body: "",
+      commits: [commit("aaaaaaaaaaaa", "feat: one"), unsigned("bbbbbbbbbbbb", "fix: two")],
+    });
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain("bbbbbbb");
+    expect(errors[0]).toContain(`Signed-off-by: ${authorName} <${authorEmail}>`);
+    expect(errors[1]).toContain("git rebase --signoff main");
+    expect(errors[1]).toContain("force-push");
+  });
+
+  it("rejects a sign-off that does not match the commit author", () => {
+    const errors = checkPullRequest({
+      author: "x",
+      body: "",
+      commits: [unsigned("a1", "feat: one\n\nSigned-off-by: Someone Else <else@example.com>\n")],
+    });
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain("DCO");
+  });
+
+  it("exempts commits by bot authors", () => {
+    expect(
+      checkPullRequest({
+        author: "x",
+        body: "",
+        commits: [
+          commit("a1", "feat: one"),
+          unsigned(
+            "b2",
+            "build(deps): bump a thing",
+            "dependabot[bot]",
+            "49699333+dependabot[bot]@users.noreply.github.com",
+          ),
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it("exempts release-please pull requests, including commits pushed onto them", () => {
+    const release = {
+      author: "github-actions[bot]",
+      body: "",
+      headRef: "release-please--branches--main--components--wepwawet",
+      commits: [unsigned("a1", "chore: edit the release notes")],
+    };
+    expect(checkPullRequest(release)).toEqual([]);
+    expect(checkPullRequest({ ...release, author: "x" })).toHaveLength(2);
   });
 
   it("rejects attribution in the body", () => {
