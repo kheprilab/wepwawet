@@ -420,6 +420,25 @@ describe("CLI layer — main(argv)", () => {
     expect(humanOutput).toContain(".claude/settings.local.json");
     expect(humanOutput).toContain("Skipped codex");
     expect(humanOutput).toContain("--allow-shared");
+    expect(humanOutput).not.toContain("Open `/hooks`");
+
+    const dryRun = captureLogs();
+    try {
+      await main(["node", "wep", "trace", "enable", "--allow-shared", "--dry-run"]);
+    } finally {
+      dryRun.restore();
+    }
+    const dryRunOutput = dryRun.logs.join("\n");
+    expect(dryRunOutput).toContain("would enable");
+    expect(dryRunOutput).not.toContain("Open `/hooks`");
+
+    const humanAllowed = captureLogs();
+    try {
+      await main(["node", "wep", "trace", "enable", "--allow-shared"]);
+    } finally {
+      humanAllowed.restore();
+    }
+    expect(humanAllowed.logs.join("\n")).toContain("Open `/hooks`");
 
     const jsonSkipped = captureLogs();
     try {
@@ -441,6 +460,6 @@ describe("CLI layer — main(argv)", () => {
     const parsedAllowed = JSON.parse(jsonAllowed.logs.join("\n"));
     expect(parsedAllowed.wiredTargets).toEqual(["claude", "codex"]);
     expect(parsedAllowed.skippedTargets).toEqual([]);
-    expect(parsedAllowed.warnings).toEqual([]);
+    expect(parsedAllowed.warnings).toEqual([expect.stringContaining("Open `/hooks`")]);
   });
 });

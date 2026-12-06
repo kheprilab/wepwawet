@@ -1492,7 +1492,7 @@ describe("trace installation", () => {
       const ignored = await runTraceEnable({ cwd: tmp, nonInteractive: true });
       expect(ignored.wiredTargets).toContain(target);
       expect(ignored.skippedTargets).not.toContain(target);
-      expect(ignored.warnings).toHaveLength(0);
+      expect(ignored.warnings).toEqual(target === "codex" ? [expect.stringContaining("Open `/hooks`")] : []);
       expect(await exists(path.join(tmp, relative))).toBe(true);
     },
   );

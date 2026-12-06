@@ -44,6 +44,10 @@ records before sharing them.
 | Pi | `.pi/extensions/wep-trace.ts` | Wired only if Git-ignored, or with `--allow-shared` |
 | Antigravity | `.agents/hooks.json` (`wep-trace` entry) | Wired only if Git-ignored, or with `--allow-shared` |
 
+For Codex, wiring `.codex/hooks.json` does not make the hooks trusted. Open `/hooks` in the
+Codex CLI to review and trust the Wepwawet hooks before recording. Codex skips new or
+changed hooks until you review and trust the current definitions.
+
 JSON settings retain unrelated entries; the Pi extension occupies a wep-specific file.
 Hook commands pin the Node executable and CLI build used by `enable`. Rerun `enable` after
 moving the checkout or changing the CLI installation. `status` checks the expected pinned
