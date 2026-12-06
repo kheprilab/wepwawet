@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.3](https://github.com/kheprilab/wepwawet/compare/wepwawet-v0.10.2...wepwawet-v0.10.3) (2026-12-06)
+
+
+### Bug Fixes
+
+* explain Codex trace hook review ([#85](https://github.com/kheprilab/wepwawet/issues/85)) ([4e5d60d](https://github.com/kheprilab/wepwawet/commit/4e5d60d3e608980abe15f8ff333c554004e143d7))
+
 ## [0.10.2](https://github.com/kheprilab/wepwawet/compare/wepwawet-v0.10.1...wepwawet-v0.10.2) (2026-11-26)
 
 
