@@ -169,6 +169,11 @@ export async function runTraceEnable(options: CommandOptions): Promise<TraceInst
   }
   if (!options.dryRun) {
     await writeConfig(cwd, { ...config, trace: { enabled: true } });
+    if (wiredTargets.includes("codex")) {
+      warnings.push(
+        "Codex skips new or changed project hooks until you trust them. Open `/hooks` in the Codex CLI to review and trust the Wepwawet hooks before recording.",
+      );
+    }
   }
   return {
     dryRun: Boolean(options.dryRun),
