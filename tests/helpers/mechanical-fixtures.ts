@@ -66,7 +66,7 @@ export async function sh(...args: string[]): Promise<string> {
 export async function fillValidation(taskDir: string): Promise<void> {
   const file = path.join(tmp, taskDir, "task.md");
   const original = await readFile(file, "utf8");
-  await writeFile(file, original.replace("```\n```", `\`\`\`\n${VALIDATION}\n\`\`\``), "utf8");
+  await writeFile(file, original.replace(/```(?:bash)?\n```/, `\`\`\`\n${VALIDATION}\n\`\`\``), "utf8");
 }
 
 export async function approvedGeneratorRecord(

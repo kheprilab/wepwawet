@@ -50,7 +50,7 @@ async function createSnapshotFixture(commands: string[], target: "codex" | "clau
   const task = await runTask("Run validation in place", { cwd: tmp, nonInteractive: true });
   const taskFile = path.join(tmp, task.taskDir, "task.md");
   const original = await readFile(taskFile, "utf8");
-  await writeFile(taskFile, original.replace("```\n```", `\`\`\`\n${commands.join("\n")}\n\`\`\``), "utf8");
+  await writeFile(taskFile, original.replace(/```(?:bash)?\n```/, `\`\`\`\n${commands.join("\n")}\n\`\`\``), "utf8");
   const gitignore = await readFile(path.join(tmp, ".gitignore"), "utf8").catch(() => "");
   await writeFile(path.join(tmp, ".gitignore"), `${gitignore}dist/\n`, "utf8");
   await writeFile(path.join(tmp, "app.ts"), "export const value = 1;\n", "utf8");

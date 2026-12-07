@@ -226,7 +226,7 @@ with \`# optional\`. The judge must run every required command to approve, and
 \`wep judge verify --run-tests\` re-runs the ones the review claims passed. Nothing
 outside this list is ever executed.
 
-\`\`\`
+\`\`\`bash
 \`\`\`
 
 ## Out Of Scope

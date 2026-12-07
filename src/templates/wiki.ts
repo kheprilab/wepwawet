@@ -8,8 +8,9 @@ export function wikiFrontmatter(
   tags: string[] = [],
   timestamp: string = new Date().toISOString(),
 ): string {
-  const tagList = tags.map((tag) => JSON.stringify(tag)).join(", ");
-  return `---\ntype: ${type}\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\ntags: [${tagList}]\ntimestamp: ${timestamp}\n---\n\n`;
+  // A block sequence stays valid YAML without looking like a Markdown shortcut reference.
+  const tagList = tags.length ? `tags:\n${tags.map((tag) => `  - ${JSON.stringify(tag)}`).join("\n")}` : "tags: []";
+  return `---\ntype: ${type}\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(description)}\n${tagList}\ntimestamp: ${timestamp}\n---\n\n`;
 }
 
 export function overviewTemplate(projectName: string, targets: string[], installedVersion: string): string {
@@ -57,7 +58,7 @@ ${result.conflicts.length ? result.conflicts.map((conflict) => `- ${conflict}`).
 
 ## Suggested Safe Next Steps
 
-${result.suggestions.map((suggestion) => `- [${suggestion.severity}] ${suggestion.text}`).join("\n")}
+${result.suggestions.map((suggestion) => `- **${suggestion.severity}:** ${suggestion.text}`).join("\n")}
 `;
 }
 
@@ -86,7 +87,7 @@ ${body}`;
 
 export function recommendationsTemplate(recommendations: Suggestion[]): string {
   const body = recommendations.length
-    ? recommendations.map((recommendation) => `- [${recommendation.severity}] ${recommendation.text}`).join("\n")
+    ? recommendations.map((recommendation) => `- **${recommendation.severity}:** ${recommendation.text}`).join("\n")
     : "- No actionable recommendations.";
   return `${wikiFrontmatter("wep-wiki-recommendations", "Recommendations", "Suggested next steps for the wep harness.", ["recommendations", "doctor"])}# Recommendations
 
@@ -250,7 +251,7 @@ For each instruction or coherent block, record its current tier, verdict (keep, 
  */
 const capsuleTemplates: CapsuleContent = {
   "task.md":
-    "# Task\n\n## Goal\n\nDescribe the requested change.\n\n## Validation\n\nCommands that prove this task works. Every command is required unless its line ends\nwith `# optional`. The judge must run every required command to approve, and\n`wep judge verify --run-tests` re-runs the ones the review claims passed. Nothing\noutside this list is ever executed.\n\n```\n```\n\n## Out Of Scope\n\n- Work outside this task capsule's agreed scope.\n\n## Clarifications\n\nAmbiguity resolved with the human before implementation. Ask only when two plausible\nanswers would produce different code, validation, or scope. Group answers under a\n`### Session YYYY-MM-DD` heading, and propagate any that changes a criterion into\nacceptance-criteria.md. One answer per top-level `- ` bullet; only those are read.\n\n- None recorded yet.\n\n## Open Questions\n\nAmbiguity still unresolved. Nothing here blocks mechanically, but the judge reads it:\nan approval granted while one of these would have changed the implementation is an\napproval against a goal nobody agreed on. Record the question; never assume the answer.\nOne question per top-level `- ` bullet; only those are read.\n\n- None recorded yet.\n",
+    "# Task\n\n## Goal\n\nDescribe the requested change.\n\n## Validation\n\nCommands that prove this task works. Every command is required unless its line ends\nwith `# optional`. The judge must run every required command to approve, and\n`wep judge verify --run-tests` re-runs the ones the review claims passed. Nothing\noutside this list is ever executed.\n\n```bash\n```\n\n## Out Of Scope\n\n- Work outside this task capsule's agreed scope.\n\n## Clarifications\n\nAmbiguity resolved with the human before implementation. Ask only when two plausible\nanswers would produce different code, validation, or scope. Group answers under a\n`### Session YYYY-MM-DD` heading, and propagate any that changes a criterion into\nacceptance-criteria.md. One answer per top-level `- ` bullet; only those are read.\n\n- None recorded yet.\n\n## Open Questions\n\nAmbiguity still unresolved. Nothing here blocks mechanically, but the judge reads it:\nan approval granted while one of these would have changed the implementation is an\napproval against a goal nobody agreed on. Record the question; never assume the answer.\nOne question per top-level `- ` bullet; only those are read.\n\n- None recorded yet.\n",
   "context.md":
     "# Context\n\n## Relevant Files\n\n- To be filled by the agent.\n\n## Blocked Reads\n\n- Secrets and credentials must not be read.\n",
   "plan.md":

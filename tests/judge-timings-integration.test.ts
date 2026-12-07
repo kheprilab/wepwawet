@@ -19,7 +19,7 @@ it("measures actual isolated verification and preserves command approval", async
     const task = await runTask("Measure judge timing", { cwd, nonInteractive: true });
     const taskFile = path.join(cwd, task.taskDir, "task.md");
     const original = await readFile(taskFile, "utf8");
-    await writeFile(taskFile, original.replace("```\n```", `\`\`\`\n${command}\n\`\`\``));
+    await writeFile(taskFile, original.replace(/```(?:bash)?\n```/, `\`\`\`\n${command}\n\`\`\``));
     await writeFile(path.join(cwd, "app.ts"), "export const value = 1;\n");
     for (const args of [
       ["init"],

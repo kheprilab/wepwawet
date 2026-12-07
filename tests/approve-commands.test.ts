@@ -73,7 +73,11 @@ async function setupTask(commands: string[]): Promise<{ taskId: string }> {
   const task = await runTask("Verify approve-commands prompt", { cwd: tmp, nonInteractive: true });
   const taskPath = path.join(tmp, task.taskDir, "task.md");
   const originalTaskMd = await readFile(taskPath, "utf8");
-  await writeFile(taskPath, originalTaskMd.replace("```\n```", `\`\`\`\n${commands.join("\n")}\n\`\`\``), "utf8");
+  await writeFile(
+    taskPath,
+    originalTaskMd.replace(/```(?:bash)?\n```/, `\`\`\`\n${commands.join("\n")}\n\`\`\``),
+    "utf8",
+  );
   return { taskId: task.taskId };
 }
 

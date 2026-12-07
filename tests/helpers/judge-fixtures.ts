@@ -29,7 +29,7 @@ export async function createReviewFixture(
     await writeFile(taskFile, original.replace(/\n## Validation\n[\s\S]*?(?=\n## )/, "\n"), "utf8");
   } else {
     const declares = options.declares ?? ["pnpm test"];
-    const filled = original.replace("```\n```", `\`\`\`\n${declares.join("\n")}\n\`\`\``);
+    const filled = original.replace(/```(?:bash)?\n```/, `\`\`\`\n${declares.join("\n")}\n\`\`\``);
     expect(filled).not.toBe(original);
     await writeFile(taskFile, filled, "utf8");
   }
@@ -83,7 +83,7 @@ export async function declareValidation(fenceBody: string) {
   const task = await runTask("Parse validation declarations", { cwd: tmp, nonInteractive: true });
   const taskFile = path.join(tmp, task.taskDir, "task.md");
   const original = await readFile(taskFile, "utf8");
-  const filled = original.replace("```\n```", `\`\`\`\n${fenceBody}\n\`\`\``);
+  const filled = original.replace(/```(?:bash)?\n```/, `\`\`\`\n${fenceBody}\n\`\`\``);
   expect(filled).not.toBe(original);
   await writeFile(taskFile, filled, "utf8");
   return task;

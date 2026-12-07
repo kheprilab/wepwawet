@@ -115,7 +115,7 @@ If defaults.workflow is task-fit, choose the smallest workflow that fits the tas
 
 - Protected instructions are deny-by-default. Preserve them and use suggested files for conflicts.
 - During Doctor only, you may edit a protected instruction file after you show the exact minimal diff and the human explicitly approves that exact change in the current conversation. Silence, old approvals, and general requests to "fix everything" are not approval. If the proposal or target changes, show the new diff and ask again.
-- Do not read secrets or credentials (.env, *.pem, *.key, *.p12, *.pfx, secrets/, credentials/).
+- Do not read secrets or credentials (\`.env\`, \`*.pem\`, \`*.key\`, \`*.p12\`, \`*.pfx\`, \`secrets/\`, \`credentials/\`).
 - Keep root instructions minimal. Load detailed workflows from target skills/prompts only when relevant.
 `;
 }
