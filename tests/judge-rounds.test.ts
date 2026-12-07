@@ -479,7 +479,7 @@ describe("TASK-076 judge round accounting", () => {
     const task = await runTask("Round accounting fixture", { cwd: tmp, nonInteractive: true });
     const taskFile = path.join(tmp, task.taskDir, "task.md");
     const original = await readFile(taskFile, "utf8");
-    await writeFile(taskFile, original.replace("```\n```", `\`\`\`\n${command}\n\`\`\``), "utf8");
+    await writeFile(taskFile, original.replace(/```(?:bash)?\n```/, `\`\`\`\n${command}\n\`\`\``), "utf8");
     await writeFile(path.join(tmp, "app.ts"), "export const value = 1;\n", "utf8");
     await execFileAsync("git", ["init"], { cwd: tmp });
     await execFileAsync("git", ["config", "user.email", "tests@example.com"], { cwd: tmp });

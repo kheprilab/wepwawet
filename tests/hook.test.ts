@@ -394,7 +394,11 @@ describe("mutation semantics", () => {
     await successfulCall({ tool_name: "Bash", tool_use_id: "explore", tool_input: { command: "ls" } });
     const task = await runTask("Add invoice API", { cwd: tmp, nonInteractive: true });
     const taskFile = path.join(tmp, task.taskDir, "task.md");
-    await writeFile(taskFile, (await readFile(taskFile, "utf8")).replace("```\n```", "```\npnpm test\n```"), "utf8");
+    await writeFile(
+      taskFile,
+      (await readFile(taskFile, "utf8")).replace(/```(?:bash)?\n```/, "```\npnpm test\n```"),
+      "utf8",
+    );
     await runHook(
       "PreToolUse",
       payload({ tool_name: "Read", tool_input: { file_path: `${task.taskDir}/task.md` } }),
@@ -1099,7 +1103,11 @@ describe("trace report", () => {
     await enableTrace(tmp);
     const task = await runTask("Add invoice API", { cwd: tmp, nonInteractive: true });
     const taskFile = path.join(tmp, task.taskDir, "task.md");
-    await writeFile(taskFile, (await readFile(taskFile, "utf8")).replace("```\n```", "```\npnpm test\n```"), "utf8");
+    await writeFile(
+      taskFile,
+      (await readFile(taskFile, "utf8")).replace(/```(?:bash)?\n```/, "```\npnpm test\n```"),
+      "utf8",
+    );
     await runHook("SessionStart", payload(), tmp);
     await runHook("PreToolUse", readCapsule(task.taskId), tmp);
     for (const [event, body] of events) await runHook(event, payload(body), tmp);

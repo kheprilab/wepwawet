@@ -231,7 +231,7 @@ describe("TASK-077 criterion proof declarations", () => {
     const task = await runTask("Declare criterion proof", { cwd: tmp, nonInteractive: true });
     const taskFile = path.join(tmp, task.taskDir, "task.md");
     const original = await readFile(taskFile, "utf8");
-    const filled = original.replace("```\n```", `\`\`\`\n${declares.join("\n")}\n\`\`\``);
+    const filled = original.replace(/```(?:bash)?\n```/, `\`\`\`\n${declares.join("\n")}\n\`\`\``);
     expect(filled).not.toBe(original);
     await writeFile(taskFile, filled, "utf8");
     await writeFile(path.join(tmp, task.taskDir, "acceptance-criteria.md"), criteria, "utf8");

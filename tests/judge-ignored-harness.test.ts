@@ -36,7 +36,7 @@ async function createIgnoredHarnessFixture(
   const other = options.otherTask ? await runTask("Unrelated task", { cwd: repo, nonInteractive: true }) : undefined;
   const taskFile = path.join(repo, task.taskDir, "task.md");
   const original = await readFile(taskFile, "utf8");
-  await writeFile(taskFile, original.replace("```\n```", `\`\`\`\n${passCommand}\n\`\`\``), "utf8");
+  await writeFile(taskFile, original.replace(/```(?:bash)?\n```/, `\`\`\`\n${passCommand}\n\`\`\``), "utf8");
   if ((options.mode ?? "ignored") === "ignored") await setConfigValue(repo, "agents.judge.harness", "ignored");
 
   await writeFile(path.join(repo, "app.ts"), "export const value = 1;\n", "utf8");

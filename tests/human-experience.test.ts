@@ -71,7 +71,7 @@ async function setupTaskRepo(options: { commands?: string[]; clarifications?: st
   const taskPath = path.join(tmp, task.taskDir, "task.md");
   const originalTaskMd = await readFile(taskPath, "utf8");
   const updatedTaskMd = originalTaskMd
-    .replace("```\n```", `\`\`\`\n${commands.join("\n")}\n\`\`\``)
+    .replace(/```(?:bash)?\n```/, `\`\`\`\n${commands.join("\n")}\n\`\`\``)
     .replace(
       "- None recorded yet.\n\n## Open Questions",
       `${clarifications.map((item) => `- ${item}`).join("\n")}\n\n## Open Questions`,

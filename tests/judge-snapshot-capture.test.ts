@@ -436,7 +436,7 @@ describe("judge", () => {
     const task = await runTask("Resolve deps from lockfile", { cwd: tmp, nonInteractive: true });
     const taskFile = path.join(tmp, task.taskDir, "task.md");
     const original = await readFile(taskFile, "utf8");
-    const filled = original.replace("```\n```", `\`\`\`\n${command}\n\`\`\``);
+    const filled = original.replace(/```(?:bash)?\n```/, `\`\`\`\n${command}\n\`\`\``);
     expect(filled).not.toBe(original);
     await writeFile(taskFile, filled, "utf8");
     await writeFile(path.join(tmp, "app.ts"), "export const value = 1;\n", "utf8");

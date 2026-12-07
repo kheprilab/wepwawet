@@ -51,7 +51,7 @@ async function createSnapshotFixture(commands: string[], documentation = false) 
   const task = await runTask("Run declared validation once", { cwd: tmp, nonInteractive: true });
   const taskFile = path.join(tmp, task.taskDir, "task.md");
   const original = await readFile(taskFile, "utf8");
-  await writeFile(taskFile, original.replace("```\n```", `\`\`\`\n${commands.join("\n")}\n\`\`\``), "utf8");
+  await writeFile(taskFile, original.replace(/```(?:bash)?\n```/, `\`\`\`\n${commands.join("\n")}\n\`\`\``), "utf8");
   const changedFile = documentation ? "README.md" : "app.ts";
   await writeFile(path.join(tmp, changedFile), documentation ? "# Old usage\n" : "export const value = 1;\n");
   if (documentation) {
