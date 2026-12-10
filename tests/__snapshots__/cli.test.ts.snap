@@ -85,6 +85,7 @@ Doctor checks:
   - Which required files are missing.
   - Whether protected files have pending merge suggestions.
   - Config completeness.
+  - Task numbers shared by two or more capsules.
 
 Use --fix to recreate missing files and repair config/policy gaps automatically.
 Protected instructions remain read-only until the agent shows an exact diff and receives explicit human approval in the current conversation.

@@ -87,6 +87,7 @@ Reports:
 - version drift between installed harness and current CLI
 - wiki lint: broken links, orphan pages, and missing or invalid frontmatter timestamps
 - task capsules that hold a `log.md` inside the reviewed boundary (warning only; Doctor never moves the file and readiness does not change)
+- task numbers shared by two or more capsule directories, such as `TASK-005-login` and `TASK-005-export` after two branches each allocated `TASK-005` (error; `--ci` fails until one capsule is renumbered)
 - readiness score (0–100)
 - suggested agent prompt to continue the audit intelligently
 
@@ -219,6 +220,8 @@ review-checklist.md
 A concrete project default wins unless overridden with `--workflow`. With `task-fit`, the CLI recommends a workflow from hard-coded English keywords; it does not execute `workflowRules`. `UI review` can be recommended but is not accepted by `--workflow`. See [WORKFLOWS.md](WORKFLOWS.md#selection-rules-and-limits).
 
 `wep task list` prints all task capsules with their descriptions. `wep task show TASK-001` prints the five canonical Markdown files in the capsule and the declared workflow. It reads the workflow from `## Workflow` in `plan.md` first, then from `## Recommended Workflow` in `task.md`. `wep task rm TASK-001` removes the capsule directory immediately, including exports and sidecars; no `--force` is needed. Preview with `--dry-run`.
+
+A task ID resolves to exactly one capsule. When a short ID such as `TASK-005` matches two or more capsule directories, which happens when two branches cut from the same base each allocate the next number, every command that takes the ID refuses it. The error lists the matching directories and says how to renumber one: rename its directory to an unused number, update the ID in its `task.md` heading, and move its local state under `.wep/local/` only if that state belongs to the renamed capsule. `wep task show`, `wep task rm`, and `wep compile` still accept an exact directory name such as `TASK-005-login`. Commands whose local state is keyed by the short ID, such as `wep impl`, `wep task approve-commands`, and `wep judge`, refuse the shared number until it is renumbered. `wep doctor` reports every shared number.
 
 `wep task migrate-criteria [TASK-ID]` adds an `AC-<n>` identifier to each criterion that has none, in one capsule or in all of them. It never changes a valid identifier, and it never reuses a number that a `Retired: AC-<n>` footer line retires. It writes nothing to a capsule with a duplicate or malformed identifier. It reports that capsule and exits with code 1 after it processes the others. `--dry-run` reports the plan.
 
