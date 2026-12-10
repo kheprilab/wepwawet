@@ -5,6 +5,7 @@ import { normalizeWorkflow as normalizeConfigWorkflow, readConfig } from "./conf
 import { listDirs, pathExists, readTextIfExists, writePlannedFile } from "./fs-utils.js";
 import { type CapsuleContent, capsuleFiles } from "./harness-files.js";
 import { matchesBlockedPattern, readBlockedPatterns } from "./judge-enforcement.js";
+import { resolveCapsuleDirectory } from "./task-id.js";
 import type { CommandOptions, TaskWorkflow, WepConfig, Workflow } from "./types.js";
 import { workflows } from "./types.js";
 
@@ -398,10 +399,14 @@ function numberCriteria(markdown: string, declaration: ReturnType<typeof scanCri
   return lines.join("\n");
 }
 
+/**
+ * Resolve a task ID or capsule directory name to its capsule directory.
+ *
+ * Throws {@link AmbiguousTaskIdError} when a short ID matches more than one capsule, so a
+ * caller never acts on whichever directory happens to sort first.
+ */
 export async function findTaskDirectory(cwd: string, taskId: string): Promise<string | undefined> {
-  const tasksRoot = path.join(cwd, ".wep/tasks");
-  const dirs = await listDirs(tasksRoot);
-  const match = dirs.find((dir) => dir === taskId || dir.startsWith(`${taskId}-`));
+  const match = await resolveCapsuleDirectory(path.join(cwd, ".wep/tasks"), taskId);
   if (!match) return undefined;
   const relative = `.wep/tasks/${match}`;
   return (await pathExists(path.join(cwd, relative))) ? relative : undefined;
