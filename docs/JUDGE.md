@@ -523,7 +523,7 @@ validation block before executing work you did not supervise.
 - The capsule **can**. In the normal wep flow the primary agent writes the capsule, so `task.md` is agent-authored project content, not a human-authored file.
 
 That is why execution requires command approval, either a matching stored preapproval or
-consent for this invocation. The flag requires a snapshot candidate — a `WORKTREE` or commit-ref record is refused, so re-execution never touches the live tree — and without matching stored preapproval it asks:
+consent for this invocation. The flag requires a snapshot candidate: a `WORKTREE` or commit-ref record is refused, so re-execution never touches the live tree. Without matching stored preapproval it asks:
 
 ```bash
 # terminal: the declared commands are printed and confirmed with y/N
@@ -617,7 +617,7 @@ checks the results observed by the caller; `--run-tests` observes a fresh valida
 Plain verification accepts the record's validation claims on trust. Snapshot approval remains
 historically valid when live files change; only `judge current` establishes live applicability.
 
-The snapshot integrity check fingerprints every tracked and untracked-but-not-ignored path by its content *and* its change-time (ctime), so a file changed and restored to its original bytes — or a file created and deleted inside a tracked directory — is still reported as a modification after capture, not only a final content mismatch. The inode number is deliberately not part of the fingerprint: on FUSE and some network mounts it is synthesized by the daemon and drifts over time even when nothing changed, which would make an honest snapshot permanently unreviewable. The check does not cover ignored paths (build output, dependencies): a write there is permanent and no integrity check sees it, which is why `--run-tests` materialises dependencies from the lockfile instead of trusting the snapshot's copy. This is tamper-evident bookkeeping, not a sandbox — a determined reviewer with shell access can still damage things wep cannot see.
+The snapshot integrity check fingerprints every tracked and untracked-but-not-ignored path by its content *and* its change-time (ctime), so a file changed and restored to its original bytes (or a file created and deleted inside a tracked directory) is still reported as a modification after capture, not only a final content mismatch. The inode number is deliberately not part of the fingerprint: on FUSE and some network mounts it is synthesized by the daemon and drifts over time even when nothing changed, which would make an honest snapshot permanently unreviewable. The check does not cover ignored paths (build output, dependencies): a write there is permanent and no integrity check sees it, which is why `--run-tests` materialises dependencies from the lockfile instead of trusting the snapshot's copy. This is tamper-evident bookkeeping, not a sandbox: a determined reviewer with shell access can still damage things wep cannot see.
 
 It does not prove which model produced the verdict. The judge is read-only by design, so a trusted caller writes the record to disk, and that caller could in principle write one the judge never produced. Nothing in this repository can close that gap; a signature would need a trust anchor outside it.
 
@@ -839,8 +839,8 @@ wep config set agents.judge.model.copilot "<Model Name>"
 wep config set agents.judge.model.codex   <model-id>
 ```
 
-The value is written where the host reads it — the `model` frontmatter field for Claude
-Code and Copilot, the `model` key for the Codex TOML — and `judge enable`, `doctor`, and
+The value is written where the host reads it: the `model` frontmatter field for Claude
+Code and Copilot, and the `model` key for the Codex TOML. `judge enable`, `doctor`, and
 `upgrade` each report which model is in effect per target.
 
 There is one identifier space per host, which is why the setting is per target rather than
