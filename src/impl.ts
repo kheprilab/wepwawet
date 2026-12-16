@@ -116,6 +116,9 @@ export async function resolveImplTaskId(cwd: string, taskId: string): Promise<st
   if (!resolved) {
     throw new Error(`No task capsule matches "${taskId}". Create the capsule first, or pass its exact directory name.`);
   }
+  // Logs and attempt budgets are keyed by the short ID, so a full directory name whose number
+  // another capsule shares must be refused too: resolving the short ID throws in that case.
+  if (resolved !== taskId) await findTaskDirectory(cwd, resolved);
   return resolved;
 }
 

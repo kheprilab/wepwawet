@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstat, readFile, readdir, readlink, realpath, stat } from "node:fs/promises";
+import { lstat, readFile, readlink, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 import {
@@ -12,6 +12,7 @@ import {
 import { writePlannedFile } from "./fs-utils.js";
 import { capsuleFiles } from "./harness-files.js";
 import { measureJudgePhase } from "./judge-timings.js";
+import { AmbiguousTaskIdError, resolveCapsuleDirectory } from "./task-id.js";
 import {
   type ValidationFailureEvidence,
   normalizeValidationCommand,
@@ -242,12 +243,9 @@ export async function createJudgeScope(
 
 async function resolveTaskRoot(cwd: string, taskId: string): Promise<string> {
   const tasksRoot = path.join(cwd, ".wep", "tasks");
-  const matches = (await readdir(tasksRoot, { withFileTypes: true }).catch(() => []))
-    .filter((entry) => entry.isDirectory() && (entry.name === taskId || entry.name.startsWith(`${taskId}-`)))
-    .map((entry) => entry.name);
-  if (matches.length !== 1)
-    throw new Error(`Expected exactly one task capsule for ${taskId}; found ${matches.length}.`);
-  return path.join(tasksRoot, matches[0]);
+  const match = await resolveCapsuleDirectory(tasksRoot, taskId);
+  if (!match) throw new Error(`Expected exactly one task capsule for ${taskId}; found 0.`);
+  return path.join(tasksRoot, match);
 }
 
 export interface JudgeVerifyOptions {
@@ -851,7 +849,8 @@ export async function readValidationDeclaration(cwd: string, taskId: string): Pr
   let taskMarkdown: string;
   try {
     taskMarkdown = await readFile(path.join(await resolveTaskRoot(cwd, taskId), "task.md"), "utf8");
-  } catch {
+  } catch (error) {
+    if (error instanceof AmbiguousTaskIdError) throw error;
     return absent;
   }
   const section = /\n##\s+Validation\s*\n([\s\S]*?)(?=\n##\s|$)/.exec(taskMarkdown);
@@ -913,7 +912,8 @@ export async function readClarificationState(cwd: string, taskId: string): Promi
   let taskMarkdown: string;
   try {
     taskMarkdown = await readFile(path.join(await resolveTaskRoot(cwd, taskId), "task.md"), "utf8");
-  } catch {
+  } catch (error) {
+    if (error instanceof AmbiguousTaskIdError) throw error;
     return absent;
   }
   const clarifications = sectionBody(taskMarkdown, "Clarifications");
@@ -1015,7 +1015,8 @@ export async function readAcceptanceCriteria(cwd: string, taskId: string): Promi
   let markdown: string;
   try {
     markdown = await readFile(path.join(await resolveTaskRoot(cwd, taskId), "acceptance-criteria.md"), "utf8");
-  } catch {
+  } catch (error) {
+    if (error instanceof AmbiguousTaskIdError) throw error;
     return { filePresent: false, criteria: [], ids: [], problems: [] };
   }
 
