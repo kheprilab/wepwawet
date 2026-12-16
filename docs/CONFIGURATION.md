@@ -370,7 +370,7 @@ reading a legacy config does not rewrite it, and `wep upgrade` neither migrates 
 them. When a command changes an agent setting it writes `agents.<name>` and keeps an
 existing legacy key in step, so an older wep reading the same file still behaves the same.
 
-When both forms are present and disagree — because they were hand-edited apart — `agents`
+When both forms are present and disagree, because they were hand-edited apart, `agents`
 wins and `wep doctor` reports the divergence naming both paths and the value in effect.
 
 ---

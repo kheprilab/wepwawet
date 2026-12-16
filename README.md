@@ -16,10 +16,11 @@ Codex · Claude Code · GitHub Copilot · Pi Code · Antigravity
 
 ---
 
-Wepwawet (`wep`) installs instructions, a project wiki, and task templates in your
-repository. Your coding agent uses them to record what it will change, choose a
-workflow, and check the result against acceptance criteria. Tasks and context remain
-in files that you can read, version, and use in another session.
+Wepwawet (`wep`) adds instructions, a project wiki and task templates to your
+repository. Before it changes code, your coding agent writes the task down: what it
+will change, which workflow it follows and how the result will be checked. The task
+stays in the repository as files, so the next session, or another supported agent,
+starts from it.
 
 ## A first task
 
