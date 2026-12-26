@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { capsuleFiles } from "../harness-files.js";
 import { readValidationDeclaration } from "../judge-enforcement.js";
+import { AmbiguousTaskIdError } from "../task-id.js";
 import { findTaskDirectory } from "../task.js";
 import type { CommandOptions } from "../types.js";
 import { digestCommand } from "./index.js";
@@ -303,7 +304,15 @@ async function summarize(cwd: string, trace: Trace): Promise<SessionReport> {
     !firstMutationSeen || report.uncertainBeforeBinding ? null : firstMutationWasBound;
 
   if (!report.capsuleId) return report;
-  const taskDir = await findTaskDirectory(cwd, report.capsuleId);
+  let taskDir: string | undefined;
+  try {
+    taskDir = await findTaskDirectory(cwd, report.capsuleId);
+  } catch (error) {
+    // Two capsules share this number, so neither can be attributed to the session: completeness
+    // and validation stay unknown rather than describing whichever capsule sorts first.
+    if (error instanceof AmbiguousTaskIdError) return report;
+    throw error;
+  }
   if (!taskDir) {
     // The capsule existed during the session and does not now. That is a real observation,
     // not a gap in the trace.

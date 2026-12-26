@@ -18,6 +18,7 @@ import {
 import { implLogPath } from "./impl.js";
 import { runInit } from "./init.js";
 import { ignoredHarnessPaths, visibleHarnessPaths } from "./judge-snapshot.js";
+import { findSharedTaskIds, renumberInstructions } from "./task-id.js";
 import {
   agentSetupTemplate,
   defaultConfig,
@@ -226,6 +227,7 @@ async function diagnose(cwd: string, options: CommandOptions): Promise<DoctorRes
     installed && tasksInstalled ? await lintWiki(cwd) : { brokenLinks: [], orphans: [], missingTimestamps: [] };
   const wikiLintIssueCount = wikiLint.brokenLinks.length + wikiLint.missingTimestamps.length;
   const capsuleLogs = tasksInstalled ? await getCapsuleLogs(cwd) : [];
+  const sharedTaskIds = tasksInstalled ? await findSharedTaskIds(path.join(cwd, ".wep/tasks")) : [];
   const configPolicyGaps = [...configGaps, ...policyGaps, ...localPrivacyGaps];
   const allMissing = [...missing, ...configPolicyGaps];
   const suggestions: Suggestion[] = [
@@ -244,6 +246,7 @@ async function diagnose(cwd: string, options: CommandOptions): Promise<DoctorRes
       ? [{ text: `Wiki orphan pages: ${wikiLint.orphans.join(", ")}`, severity: "info" as const }]
       : []),
     ...capsuleLogs.map(capsuleLogSuggestion),
+    ...sharedTaskIds.map(sharedTaskIdSuggestion),
   ];
   const readiness = scoreReadiness(
     installed,
@@ -280,6 +283,18 @@ async function getCapsuleLogs(cwd: string): Promise<CapsuleLogFinding[]> {
     if (taskId && (await pathExists(path.join(cwd, relative)))) findings.push({ taskId, path: relative });
   }
   return findings;
+}
+
+/**
+ * An error, not a warning: while two capsules share a number every command that takes the ID
+ * refuses it, and `wep doctor --ci` fails so a merge that produced the duplicate is caught.
+ */
+function sharedTaskIdSuggestion(finding: { taskId: string; directories: string[] }): Suggestion {
+  const directories = finding.directories.map((dir) => `.wep/tasks/${dir}`).join(", ");
+  return {
+    text: `${finding.taskId} is used by ${finding.directories.length} task capsules: ${directories}. Commands that take ${finding.taskId} refuse it until one capsule is renumbered. ${renumberInstructions(finding.taskId)}`,
+    severity: "error",
+  };
 }
 
 function capsuleLogSuggestion(finding: CapsuleLogFinding): Suggestion {
