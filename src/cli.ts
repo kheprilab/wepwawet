@@ -12,7 +12,15 @@ import { registerTask } from "./cli/task.js";
 import { registerTemplates } from "./cli/templates.js";
 import { registerTrace } from "./cli/trace.js";
 import { registerUpgrade } from "./cli/upgrade.js";
+import { checkCliVersion } from "./version-check.js";
 import { CLI_VERSION } from "./version.js";
+
+/** The command as typed after `wep`, for example `judge enable`. */
+function commandPath(command: Command): string {
+  const names: string[] = [];
+  for (let current: Command | null = command; current?.parent; current = current.parent) names.unshift(current.name());
+  return names.join(" ");
+}
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -68,6 +76,10 @@ export function buildProgram(): Command {
         "Supported targets: codex | claude | copilot | pi | all",
       ].join("\n"),
     );
+
+  program.hook("preAction", (_program, command) =>
+    checkCliVersion(process.cwd(), commandPath(command), command.optsWithGlobals()),
+  );
 
   registerInit(program);
   registerEnable(program);
