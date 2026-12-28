@@ -11,6 +11,7 @@ import { readConfig, writeConfig } from "./config.js";
 import { pathExists, readTextIfExists, writePlannedFile } from "./fs-utils.js";
 import { createManifestFromWrites } from "./manifest.js";
 import type { CommandOptions, Target, WepConfig, WriteResult } from "./types.js";
+import { olderCliNotice } from "./version-check.js";
 import { CLI_VERSION } from "./version.js";
 
 export const localIgnorePath = ".wep/local/.gitignore";
@@ -59,7 +60,10 @@ export async function runComprehensionEnable(options: CommandOptions): Promise<C
   const config = await readConfig(cwd);
   if (!config) throw new Error("wep is not installed. Run `wep init` first.");
   if (config.installedVersion !== CLI_VERSION) {
-    throw new Error("Harness is not current. Run `wep upgrade` before enabling comprehension checkpoints.");
+    throw new Error(
+      olderCliNotice(config.installedVersion) ??
+        "Harness is not current. Run `wep upgrade` before enabling comprehension checkpoints.",
+    );
   }
   if (!(await hasValidComprehensionContract(cwd))) {
     throw new Error("Comprehension contract files are missing or invalid. Run `wep doctor --fix` first.");
