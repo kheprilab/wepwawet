@@ -43,6 +43,7 @@ import {
   profiles,
   targets,
 } from "./types.js";
+import { olderCliNotice } from "./version-check.js";
 import { CLI_VERSION } from "./version.js";
 import { lintWiki } from "./wiki-lint.js";
 
@@ -621,7 +622,9 @@ function buildSuggestions(
 
   if (installedVersion && installedVersion !== CLI_VERSION) {
     suggestions.push({
-      text: `Harness was installed with wep v${installedVersion}. Current CLI is v${CLI_VERSION}. Run \`wep upgrade\` to update skill files.`,
+      text:
+        olderCliNotice(installedVersion) ??
+        `Harness was installed with wep v${installedVersion}. Current CLI is v${CLI_VERSION}. Run \`wep upgrade\` to update skill files.`,
       severity: "warning",
     });
   }

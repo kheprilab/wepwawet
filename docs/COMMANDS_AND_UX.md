@@ -183,6 +183,18 @@ wep doctor
 
 Run `wep doctor` after upgrading to verify the result.
 
+### When the CLI is older than the harness
+
+If the running `wep` is older than `installedVersion` in `.wep/config.json`, every command
+prints a notice on stderr first, with both versions. Update the CLI with
+`npm install -g wepwawet@latest`, or use the build the project pins. `--json` output on stdout
+is not affected.
+
+Commands that write generated harness files refuse to run and exit 1 without changing
+anything, because they would replace newer files with older ones: `init`, `enable`, `upgrade`,
+`doctor --fix`, `templates apply`, `templates update`, and the `enable` command of `judge`,
+`impl`, `comprehension`, and `trace`. With `--dry-run` they only print the notice.
+
 ---
 
 ## `wep task`
