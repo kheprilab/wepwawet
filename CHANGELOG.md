@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.4](https://github.com/kheprilab/wepwawet/compare/wepwawet-v0.10.3...wepwawet-v0.10.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* warn when the CLI is older than the installed harness ([#97](https://github.com/kheprilab/wepwawet/issues/97)) ([a7a312e](https://github.com/kheprilab/wepwawet/commit/a7a312ed447bb5dc46512850037bc0a080b83ba8))
+
 ## [0.10.3](https://github.com/kheprilab/wepwawet/compare/wepwawet-v0.10.2...wepwawet-v0.10.3) (2026-12-26)
 
 
